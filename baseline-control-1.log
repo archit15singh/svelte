@@ -1,0 +1,13 @@
+
+> svelte-monorepo@0.0.1 test <workspace>/base
+> vitest run runtime-runes
+
+
+ RUN  v4.1.11 <workspace>/base
+
+
+ Test Files  1 passed | 4 skipped (5)
+      Tests  2 passed | 4 skipped (6)
+   Start at  17:39:41
+   Duration  1.46s (transform 4.64s, setup 0ms, import 5.80s, tests 34ms, environment 1.01s)
+

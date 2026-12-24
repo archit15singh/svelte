@@ -1,0 +1,1 @@
+Run python3 probe.py from a clean Svelte checkout after pnpm install --frozen-lockfile with pnpm 10.33.4. The full suite also needs the Playwright Chromium headless shell. Temporary path prefixes are replaced with <workspace>. The receipt records the original log digests.

@@ -1,0 +1,150 @@
+{
+  "base": "2185d00b751f361ddbd42311bad75888785100e1",
+  "candidate": "29575fa5bb805e1cca0bf6a8f89a33653ceaff61",
+  "contract_sha256": "d4131d17e5f2d7084cf43cae4accabf9669f8fc8e468297426f5e34b0cd74050",
+  "regression_paths": [],
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path as P\nimport re,sys,subprocess,os,shutil\ndocs=P('documentation/docs/02-runes')\nstate=(docs/'02-$state.md').read_text()\ninspect=(docs/'07-$inspect.md').read_text()\ntodo=re.search(r'class Todo \\{.*?\\n\\}',state,re.S)[0]\nassert '### Classes' in state and '## $inspect(...).with' in inspect\nif '($state#Classes)' not in inspect:sys.exit('Missing class field inspection example')\nexpr=re.findall(r'`(\\$inspect\\(todo[^)]*\\))`',inspect)\nassert len(expr)==2\nsample=P('packages/svelte/tests/runtime-runes/samples/inspect-class-fields')\nsample.mkdir()\ntry:\n (sample/'main.svelte').write_text('<script>\\n'+todo+'\\nconst todo = new Todo(\"read\");\\n'+';\\n'.join(expr)+';\\n</script>\\n<button onclick={()=>todo.done=true}>done</button><button onclick={()=>todo.text=\"write\"}>edit</button>')\n (sample/'_config.js').write_text(\"\"\"import { flushSync } from 'svelte';\nimport { test } from '../../test';\nimport { normalise_inspect_logs } from '../../../helpers.js';\nexport default test({\n compileOptions: { dev: true },\n async test({ assert, target, logs }) {\n  const [done,edit] = target.querySelectorAll('button');\n  assert.deepEqual(logs, [{}, false, 'read']);\n  flushSync(() => done.click());\n  flushSync(() => edit.click());\n  assert.deepEqual(normalise_inspect_logs(logs).filter(x=>typeof x!=='string'||!x.startsWith('at ')), [{}, false, 'read', true, 'read', true, 'write']);\n }\n});\"\"\")\n run=subprocess.run(['pnpm','test','runtime-runes'],env=dict(os.environ,FILTER=sample.name),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\n print(run.stdout);run.check_returncode();assert '2 passed' in run.stdout\n print('Todo logs {} then field pairs (false, read), (true, read), (true, write)')\nfinally:shutil.rmtree(sample)\n"
+  ],
+  "before": {
+    "exit": 1,
+    "expected_exit": 1,
+    "signal": "Missing class field inspection example",
+    "signal_observed": true,
+    "log": "before.log",
+    "log_sha256": "fd56f9bc16b17c6d101ded0ccde7efdb207e3b1bafbb3ae525e14841a9653242",
+    "passed": true
+  },
+  "after": {
+    "exit": 0,
+    "expected_exit": 0,
+    "signal": "Todo logs {}",
+    "signal_observed": true,
+    "log": "after.log",
+    "log_sha256": "c295295af497baad54f7956c285bac1232bcb460e2618bc7d3087a41efa0489b",
+    "passed": true
+  },
+  "readiness": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "live_entrypoint": "Compile the documented Todo class and inspect expressions in Svelte runtime-runes and click both buttons",
+    "setup": {
+      "baseline": {
+        "exit": 0,
+        "expected_exit": 0,
+        "signal": "Done in",
+        "signal_observed": true,
+        "log": "baseline-setup.log",
+        "log_sha256": "e112de4c4a88d08d01f06b9cf215a83a65d264d433c40293c87e518b3af171c4",
+        "passed": true,
+        "name": "Install pinned dependencies",
+        "command": [
+          "sh",
+          "-ec",
+          "pnpm install --frozen-lockfile"
+        ]
+      },
+      "candidate": {
+        "exit": 0,
+        "expected_exit": 0,
+        "signal": "Done in",
+        "signal_observed": true,
+        "log": "candidate-setup.log",
+        "log_sha256": "510c6ee92dd01a73d566d7eb1388e7f8fe482c9f772fe35a1dfd98d58d41a029",
+        "passed": true,
+        "name": "Install pinned dependencies",
+        "command": [
+          "sh",
+          "-ec",
+          "pnpm install --frozen-lockfile"
+        ]
+      }
+    },
+    "controls": {
+      "baseline": [
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "2 passed",
+          "signal_observed": true,
+          "log": "baseline-control-1.log",
+          "log_sha256": "6cb9a7f2d3592f83d7940eab45804db85ddd68a8d7411f1c79903f17acbad6c1",
+          "passed": true,
+          "name": "Existing inspect updates",
+          "command": [
+            "sh",
+            "-ec",
+            "FILTER=inspect pnpm test runtime-runes"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "2 passed",
+          "signal_observed": true,
+          "log": "baseline-control-2.log",
+          "log_sha256": "6c917284eaa76c112c0671f48789fef7e3f8d00f50acf6041218bcf6e410a851",
+          "passed": true,
+          "name": "Untracked inspector callback",
+          "command": [
+            "sh",
+            "-ec",
+            "FILTER=inspect-with-untracked pnpm test runtime-runes"
+          ]
+        }
+      ],
+      "candidate": [
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "2 passed",
+          "signal_observed": true,
+          "log": "candidate-control-1.log",
+          "log_sha256": "9ac371e497120265cddb3dbc0a85569fddcc8560bb42d2ad98ef994dfa4dd799",
+          "passed": true,
+          "name": "Existing inspect updates",
+          "command": [
+            "sh",
+            "-ec",
+            "FILTER=inspect pnpm test runtime-runes"
+          ]
+        },
+        {
+          "exit": 0,
+          "expected_exit": 0,
+          "signal": "2 passed",
+          "signal_observed": true,
+          "log": "candidate-control-2.log",
+          "log_sha256": "745c5cc18185922457cd82b7482a1cce5149c1cbcd3389bb006abdadc09bc55e",
+          "passed": true,
+          "name": "Untracked inspector callback",
+          "command": [
+            "sh",
+            "-ec",
+            "FILTER=inspect-with-untracked pnpm test runtime-runes"
+          ]
+        }
+      ]
+    },
+    "suite": {
+      "exit": 0,
+      "expected_exit": 0,
+      "signal": "Suite and lint passed",
+      "signal_observed": true,
+      "log": "suite.log",
+      "log_sha256": "ddfd3df2600c6e9329c4656fa82a39c03b14a88900d518889e9c6b5b49a58379",
+      "passed": true,
+      "name": "All Svelte tests and lint",
+      "command": [
+        "sh",
+        "-ec",
+        "pnpm test && pnpm lint && echo \"Suite and lint passed\""
+      ]
+    },
+    "exclusions": {
+      "failure": "Documentation only. No change to error handling or compiler output."
+    }
+  },
+  "verdict": "verified"
+}

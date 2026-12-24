@@ -1,0 +1,37 @@
+Scope: all 3 workspace projects
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +373
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 373, reused 371, downloaded 0, added 373, done
+
+devDependencies:
++ @changesets/changelog-github 1.0.1
++ @changesets/cli 3.1.0
++ @eslint/js 10.0.1
++ @rsvelte/cli 0.5.2
++ @sveltejs/eslint-config 9.0.0
++ @types/node 20.19.17
++ @types/picomatch 4.0.2
++ @vitest/coverage-v8 4.1.11
++ eslint 10.0.0
++ eslint-plugin-lube 0.5.1
++ eslint-plugin-svelte 3.15.0
++ jsdom 25.0.1
++ playwright 1.62.1
++ svelte 5.63.0 <- packages/svelte
++ typescript 6.0.3
++ typescript-eslint 8.74.0
++ v8-natives 1.2.5
++ vitest 4.1.11
+
+playgrounds/sandbox prepare$ node scripts/create-app-svelte.js
+playgrounds/sandbox prepare: Done
+╭ Warning ─────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│   Ignored build scripts: esbuild@0.28.1, esbuild@0.28.2.                     │
+│   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+│   to run scripts.                                                            │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯
+Done in 705ms using pnpm v10.33.4

@@ -1,0 +1,23 @@
+
+> svelte-monorepo@0.0.1 test <workspace>/candidate
+> vitest run
+
+
+ RUN  v4.1.11 <workspace>/candidate
+
+init
+
+ Test Files  60 passed (60)
+      Tests  9512 passed | 40 skipped (9552)
+   Start at  17:39:52
+   Duration  13.65s (transform 49.71s, setup 0ms, import 42.28s, tests 78.41s, environment 3.37s)
+
+
+> svelte-monorepo@0.0.1 lint <workspace>/candidate
+> eslint && rsvelte format --check
+
+Checking formatting...
+
+All matched files use the correct format.
+Finished in 119ms on 4569 files using 12 threads.
+Suite and lint passed

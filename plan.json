@@ -1,0 +1,68 @@
+{
+  "base": "2185d00b751f361ddbd42311bad75888785100e1",
+  "candidate": "29575fa5bb805e1cca0bf6a8f89a33653ceaff61",
+  "allowed_paths": [
+    "documentation/docs/02-runes/07-$inspect.md"
+  ],
+  "regression_paths": [],
+  "command": [
+    "python3",
+    "-c",
+    "from pathlib import Path as P\nimport re,sys,subprocess,os,shutil\ndocs=P('documentation/docs/02-runes')\nstate=(docs/'02-$state.md').read_text()\ninspect=(docs/'07-$inspect.md').read_text()\ntodo=re.search(r'class Todo \\{.*?\\n\\}',state,re.S)[0]\nassert '### Classes' in state and '## $inspect(...).with' in inspect\nif '($state#Classes)' not in inspect:sys.exit('Missing class field inspection example')\nexpr=re.findall(r'`(\\$inspect\\(todo[^)]*\\))`',inspect)\nassert len(expr)==2\nsample=P('packages/svelte/tests/runtime-runes/samples/inspect-class-fields')\nsample.mkdir()\ntry:\n (sample/'main.svelte').write_text('<script>\\n'+todo+'\\nconst todo = new Todo(\"read\");\\n'+';\\n'.join(expr)+';\\n</script>\\n<button onclick={()=>todo.done=true}>done</button><button onclick={()=>todo.text=\"write\"}>edit</button>')\n (sample/'_config.js').write_text(\"\"\"import { flushSync } from 'svelte';\nimport { test } from '../../test';\nimport { normalise_inspect_logs } from '../../../helpers.js';\nexport default test({\n compileOptions: { dev: true },\n async test({ assert, target, logs }) {\n  const [done,edit] = target.querySelectorAll('button');\n  assert.deepEqual(logs, [{}, false, 'read']);\n  flushSync(() => done.click());\n  flushSync(() => edit.click());\n  assert.deepEqual(normalise_inspect_logs(logs).filter(x=>typeof x!=='string'||!x.startsWith('at ')), [{}, false, 'read', true, 'read', true, 'write']);\n }\n});\"\"\")\n run=subprocess.run(['pnpm','test','runtime-runes'],env=dict(os.environ,FILTER=sample.name),stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)\n print(run.stdout);run.check_returncode();assert '2 passed' in run.stdout\n print('Todo logs {} then field pairs (false, read), (true, read), (true, write)')\nfinally:shutil.rmtree(sample)\n"
+  ],
+  "timeout_seconds": 300,
+  "before": {
+    "exit": 1,
+    "contains": "Missing class field inspection example"
+  },
+  "after": {
+    "exit": 0,
+    "contains": "Todo logs {}"
+  },
+  "readiness": {
+    "live_entrypoint": "Compile the documented Todo class and inspect expressions in Svelte runtime-runes and click both buttons",
+    "setup": {
+      "name": "Install pinned dependencies",
+      "command": [
+        "sh",
+        "-ec",
+        "pnpm install --frozen-lockfile"
+      ],
+      "contains": "Done in"
+    },
+    "controls": [
+      {
+        "name": "Existing inspect updates",
+        "command": [
+          "sh",
+          "-ec",
+          "FILTER=inspect pnpm test runtime-runes"
+        ],
+        "contains": "2 passed",
+        "kind": "normal"
+      },
+      {
+        "name": "Untracked inspector callback",
+        "command": [
+          "sh",
+          "-ec",
+          "FILTER=inspect-with-untracked pnpm test runtime-runes"
+        ],
+        "contains": "2 passed",
+        "kind": "boundary"
+      }
+    ],
+    "exclusions": {
+      "failure": "Documentation only. No change to error handling or compiler output."
+    },
+    "suite": {
+      "name": "All Svelte tests and lint",
+      "command": [
+        "sh",
+        "-ec",
+        "pnpm test && pnpm lint && echo \"Suite and lint passed\""
+      ],
+      "contains": "Suite and lint passed"
+    }
+  }
+}
